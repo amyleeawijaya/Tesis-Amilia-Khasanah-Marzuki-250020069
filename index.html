@@ -409,31 +409,6 @@
                                          class="w-full h-full object-cover object-top"
                                          onerror="handlePhotoFallback(this)">
                                 </div>
-                                <!-- Local Photo Upload Button -->
-                                <label for="photo-upload-input"
-                                       title="Ganti / Muat Foto Lokal"
-                                       class="absolute bottom-1 right-1 cursor-pointer px-3 py-1.5 rounded-xl bg-space-950/90 border border-cyan-400/50 text-[11px] font-mono text-cyan-200 hover:bg-cyan-400 hover:text-space-950 transition-all shadow-lg flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    </svg>
-                                    <span>Ganti Foto</span>
-                                </label>
-                                <input id="photo-upload-input" type="file" accept="image/*" class="hidden">
-                            </div>
-
-                            <!-- Quick Utility Links for Drive Assets & Local Logo Override -->
-                            <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono">
-                                <a href="https://drive.google.com/file/d/1_jVqYN8VuQC50dg7bU5tmbFbK4Kel3WK/view?usp=drive_link"
-                                   target="_blank" rel="noopener noreferrer"
-                                   class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-cyan-300 hover:border-cyan-400/40 transition-colors">
-                                    Foto Drive ↗
-                                </a>
-                                <label for="logo-upload-input"
-                                       class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-300/30 text-amber-200 hover:bg-amber-300 hover:text-space-950 transition-colors">
-                                    Ganti Logo UAB
-                                </label>
-                                <input id="logo-upload-input" type="file" accept="image/*" class="hidden">
                             </div>
                         </div>
 
@@ -638,6 +613,23 @@
         ];
 
         // 1. Toast Notification Helper
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2800);
+        }
+
         // 2. Multi-Fallback Google Drive Photo & UAB Logo Handlers
         function handlePhotoFallback(img) {
             const step = parseInt(img.dataset.fallbackStep || "0", 10);
@@ -661,39 +653,6 @@
                 if (fallbackSvg) fallbackSvg.classList.remove('hidden');
             }
         }
-
-        // 3. Local Photo & UAB Logo Uploaders (sinkronisasi semua logo)
-        const photoUploadInput = document.getElementById('photo-upload-input');
-        const researcherPhoto = document.getElementById('researcher-photo');
-        photoUploadInput.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                researcherPhoto.dataset.fallbackStep = String(PHOTO_FALLBACK_CHAIN.length);
-                researcherPhoto.src = ev.target.result;
-                showToast("Foto profil berhasil diperbarui!");
-            };
-            reader.readAsDataURL(file);
-        });
-
-        const logoUploadInput = document.getElementById('logo-upload-input');
-        logoUploadInput.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                document.querySelectorAll('.uab-logo-img').forEach(imgEl => {
-                    imgEl.dataset.fallbackStep = String(LOGO_FALLBACK_CHAIN.length);
-                    imgEl.src = ev.target.result;
-                    imgEl.classList.remove('hidden');
-                    const fallbackSvg = imgEl.parentElement && imgEl.parentElement.querySelector('.uab-logo-fallback');
-                    if (fallbackSvg) fallbackSvg.classList.add('hidden');
-                });
-                showToast("Logo Universitas Adi Buana Surabaya berhasil diperbarui!");
-            };
-            reader.readAsDataURL(file);
-        });
 
         // 4. Copy URL to Clipboard (iFrame-safe)
         document.getElementById('copy-link-btn').addEventListener('click', () => {
